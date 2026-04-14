@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório de Plantão</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #eef2f6;
+}
+
+header {
+    background: #0b3d2e;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    padding: 15px;
+    max-width: 600px;
+    margin: auto;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.funcionario {
+    background: #fff;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #198754;
+    color: white;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.btn-add {
+    background: #0b3d2e;
+}
+
+.assinatura {
+    margin-top: 30px;
+    padding: 15px;
+    background: #fff;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    border-top: 2px solid #0b3d2e;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>📊 Relatório de Plantão</h2>
+<p>Bar do Zeca Pagodinho</p>
+</header>
+
+<div class="container">
+
+<select id="posto">
+<option>Bar do Zeca Barra</option>
+<option>Bar do Zeca Jacarepaguá</option>
+<option>Bar do Zeca Norte Shopping</option>
+<option>Bar do Zeca Flamengo</option>
+<option>Bar do Zeca Ribeirão SP</option>
+</select>
+
+<input type="date" id="data">
+
+<h3>Funcionários</h3>
+<div id="lista"></div>
+
+<button class="btn-add" onclick="addFuncionario()">+ Adicionar Funcionário</button>
+
+<button onclick="enviar()">📲 Enviar para WhatsApp</button>
+
+<div class="assinatura">
+    <p><b>Elaborado por:</b> Rodrigo da Silva</p>
+    <p>Abril de 2026</p>
+    <p>Cel.: 21 98074-0278</p>
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("data").valueAsDate = new Date();
+
+function addFuncionario() {
+    const div = document.createElement("div");
+    div.className = "funcionario";
+
+    div.innerHTML = `
+        <input placeholder="Nome do Funcionário">
+        
+        <select>
+            <option>Supervisor</option>
+            <option>Segurança</option>
+        </select>
+
+        <input type="number" placeholder="Plantões">
+        <input type="number" placeholder="Dobras">
+        <input placeholder="Chave PIX">
+    `;
+
+    document.getElementById("lista").appendChild(div);
+}
+
+// inicia com 1 funcionário
+addFuncionario();
+
+function enviar(){
+
+    const posto = document.getElementById("posto").value;
+    const data = document.getElementById("data").value;
+    const funcionarios = document.querySelectorAll(".funcionario");
+
+    const dataFormatada = data ? new Date(data).toLocaleDateString('pt-BR') : "-";
+
+    let msg = `🟢 RELATÓRIO DE PLANTÃO\n\n`;
+    msg += `📍 ${posto}\n`;
+    msg += `🗓 ${dataFormatada}\n\n`;
+
+    let totalPlantao = 0;
+    let totalDobras = 0;
+
+    funcionarios.forEach(f => {
+        const nome = f.children[0].value || "-";
+        const funcao = f.children[1].value;
+        const plantao = parseInt(f.children[2].value) || 0;
+        const dobras = parseInt(f.children[3].value) || 0;
+        const pix = f.children[4].value || "-";
+
+        totalPlantao += plantao;
+        totalDobras += dobras;
+
+        let emoji = funcao === "Supervisor" ? "🧑‍💼" : "🛡️";
+
+        msg += `${emoji} ${funcao}: ${nome}\n`;
+        msg += `   🔹 Plantões: ${plantao}\n`;
+        msg += `   🔁 Dobras: ${dobras}\n`;
+        msg += `   💳 PIX: ${pix}\n\n`;
+    });
+
+    msg += `📊 TOTAL DO DIA:\n`;
+    msg += `🔹 Plantões: ${totalPlantao}\n`;
+    msg += `🔁 Dobras: ${totalDobras}\n`;
+
+    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.location.href = url;
+}
+
+</script>
+
+</body>
+</html>
